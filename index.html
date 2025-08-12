@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Signal Dashboard</title>
+  <style>
+    :root {
+      --background: #1e1e2f;
+      --card-bg: #292942;
+      --text-color: #ffffff;
+      --text-dim: #aaaaaa;
+      --accent: #4caf50;
+      --danger: #f44336;
+      --buy-bg: #4caf50;
+      --sell-bg: #f44336;
+      --neutral-bg: #ff9800;
+      --border-color: #3a3a5a;
+      --shadow-color: rgba(0, 0, 0, 0.2);
+      --font-family: "Segoe UI", Arial, sans-serif;
+      --font-size: 14px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--background);
+      color: var(--text-color);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: linear-gradient(45deg, var(--card-bg), var(--background));
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0px 2px 4px var(--shadow-color);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    header select {
+      padding: 8px;
+      font-size: var(--font-size);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background-color: var(--background);
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    #dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px var(--shadow-color);
+      padding: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0px 6px 12px var(--shadow-color);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .timeframe {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .timeframe label {
+      font-size: var(--font-size);
+      color: var(--text-dim);
+    }
+
+    .timeframe select {
+      padding: 8px;
+      font-size: var(--font-size);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background-color: var(--background);
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .indicators {
+      margin-top: 10px;
+    }
+
+    .indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: var(--font-size);
+    }
+
+    .indicator span:first-child {
+      color: var(--text-dim);
+    }
+
+    .signal {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 10px;
+      border-radius: 8px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .signal.buy {
+      background-color: var(--buy-bg);
+      color: var(--text-color);
+    }
+
+    .signal.sell {
+      background-color: var(--sell-bg);
+      color: var(--text-color);
+    }
+
+    .signal.neutral {
+      background-color: var(--neutral-bg);
+      color: var(--text-color);
+    }
+
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: var(--font-size);
+      font-weight: bold;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .buy {
+      background-color: var(--buy-bg);
+      color: var(--text-color);
+    }
+
+    .sell {
+      background-color: var(--sell-bg);
+      color: var(--text-color);
+    }
+
+    .remove {
+      background-color: var(--danger);
+      color: var(--text-color);
+      font-size: var(--font-size);
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .remove:hover {
+      background-color: #d32f2f;
+      transform: scale(1.1);
+    }
+
+    #indicatorParams {
+      padding: 15px;
+      background-color: var(--card-bg);
+      margin: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    #indicatorParams h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    #indicatorParams label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: var(--font-size);
+    }
+
+    #indicatorParams input {
+      width: 100%;
+      padding: 5px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--background);
+      color: var(--text-color);
+      border-radius: 5px;
+    }
+
+    #indicatorParams button {
+      width: 100%;
+      padding: 10px;
+      background-color: var(--accent);
+      color: var(--text-color);
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Trading Signal Dashboard</h1>
+    <select id="symbolSelector">
+      <option value="">Add Symbol...</option>
+      <option value="EURUSD">EURUSD</option>
+      <option value="GBPUSD">GBPUSD</option>
+      <option value="USDJPY">USDJPY</option>
+      <option value="XAUUSD">XAUUSD</option>
+      <option value="BTCUSD">BTCUSD</option>
+    </select>
+  </header>
+  <div id="indicatorParams">
+    <h2>Global Indicator Parameters</h2>
+    <!-- SMA -->
+    <label for="smaPeriod">SMA Period:</label>
+    <input type="number" id="smaPeriod" value="14">
+    <!-- EMA -->
+    <label for="emaPeriod">EMA Period:</label>
+    <input type="number" id="emaPeriod" value="14">
+    <!-- RSI -->
+    <label for="rsiPeriod">RSI Period:</label>
+    <input type="number" id="rsiPeriod" value="14">
+    <!-- MACD -->
+    <label for="macdFastPeriod">MACD Fast Period:</label>
+    <input type="number" id="macdFastPeriod" value="12">
+    <label for="macdSlowPeriod">MACD Slow Period:</label>
+    <input type="number" id="macdSlowPeriod" value="26">
+    <label for="macdSignalPeriod">MACD Signal Period:</label>
+    <input type="number" id="macdSignalPeriod" value="9">
+    <!-- Stochastic -->
+    <label for="stochasticKPeriod">Stochastic K Period:</label>
+    <input type="number" id="stochasticKPeriod" value="14">
+    <label for="stochasticDPeriod">Stochastic D Period:</label>
+    <input type="number" id="stochasticDPeriod" value="3">
+    <!-- Bollinger Bands -->
+    <label for="bollingerPeriod">Bollinger Bands Period:</label>
+    <input type="number" id="bollingerPeriod" value="20">
+    <label for="bollingerDeviation">Bollinger Bands Deviation:</label>
+    <input type="number" id="bollingerDeviation" value="2">
+    <!-- ATR -->
+    <label for="atrPeriod">ATR Period:</label>
+    <input type="number" id="atrPeriod" value="14">
+    <!-- ADX -->
+    <label for="adxPeriod">ADX Period:</label>
+    <input type="number" id="adxPeriod" value="14">
+    <!-- CCI -->
+    <label for="cciPeriod">CCI Period:</label>
+    <input type="number" id="cciPeriod" value="14">
+    <button onclick="updateGlobalParams()">Update Parameters</button>
+  </div>
+  <div id="dashboard"></div>
+
+  <script>
+    const dashboard = document.getElementById('dashboard');
+    const symbolSelector = document.getElementById('symbolSelector');
+
+    const globalIndicatorParams = {
+      SMA: { period: 14 },
+      EMA: { period: 14 },
+      RSI: { period: 14 },
+      MACD: { fastPeriod: 12, slowPeriod: 26, signalPeriod: 9 },
+      Stochastic: { kPeriod: 14, dPeriod: 3 },
+      BollingerBands: { period: 20, deviation: 2 },
+      ATR: { period: 14 },
+      ADX: { period: 14 },
+      CCI: { period: 14 },
+      OBV: {}
+    };
+
+    const state = {};
+    const globalTimeframe = 'M1';
+
+    symbolSelector.addEventListener('change', () => {
+      const symbol = symbolSelector.value;
+      if (symbol && !state[symbol]) {
+        addSymbolCard(symbol);
+        state[symbol] = { indicators: {}, timeframe: globalTimeframe };
+      }
+      symbolSelector.value = '';
+    });
+
+    function updateGlobalParams() {
+      globalIndicatorParams.SMA.period = parseInt(document.getElementById('smaPeriod').value);
+      globalIndicatorParams.EMA.period = parseInt(document.getElementById('emaPeriod').value);
+      globalIndicatorParams.RSI.period = parseInt(document.getElementById('rsiPeriod').value);
+      globalIndicatorParams.MACD.fastPeriod = parseInt(document.getElementById('macdFastPeriod').value);
+      globalIndicatorParams.MACD.slowPeriod = parseInt(document.getElementById('macdSlowPeriod').value);
+      globalIndicatorParams.MACD.signalPeriod = parseInt(document.getElementById('macdSignalPeriod').value);
+      globalIndicatorParams.Stochastic.kPeriod = parseInt(document.getElementById('stochasticKPeriod').value);
+      globalIndicatorParams.Stochastic.dPeriod = parseInt(document.getElementById('stochasticDPeriod').value);
+      globalIndicatorParams.BollingerBands.period = parseInt(document.getElementById('bollingerPeriod').value);
+      globalIndicatorParams.BollingerBands.deviation = parseInt(document.getElementById('bollingerDeviation').value);
+      globalIndicatorParams.ATR.period = parseInt(document.getElementById('atrPeriod').value);
+      globalIndicatorParams.ADX.period = parseInt(document.getElementById('adxPeriod').value);
+      globalIndicatorParams.CCI.period = parseInt(document.getElementById('cciPeriod').value);
+
+      console.log('Updated Global Parameters:', globalIndicatorParams);
+      Object.keys(state).forEach(symbol => fetchLivePrice(symbol));
+    }
+
+    function addSymbolCard(symbol) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.symbol = symbol;
+
+      card.innerHTML = `
+        <h3>${symbol}</h3>
+        <div class="timeframe">
+          <label for="timeframe-${symbol}">Timeframe:</label>
+          <select id="timeframe-${symbol}" onchange="updateTimeframe('${symbol}')">
+            <option value="M1">M1</option>
+            <option value="M5">M5</option>
+            <option value="M15">M15</option>
+            <option value="H1">H1</option>
+            <option value="D1">D1</option>
+          </select>
+        </div>
+        <div class="indicators">
+          ${Object.keys(globalIndicatorParams).map(ind => `
+            <div class="indicator">
+              <span>${ind}</span>
+              <span id="${symbol}-${ind}">--</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="signal neutral">Neutral</div>
+        <div class="controls">
+          <button class="buy" onclick="placeOrder('${symbol}', 'buy')">Buy</button>
+          <button class="sell" onclick="placeOrder('${symbol}', 'sell')">Sell</button>
+        </div>
+        <button class="remove" onclick="removeSymbol('${symbol}')">Remove</button>
+      `;
+
+      dashboard.appendChild(card);
+      fetchLivePrice(symbol);
+    }
+
+    function updateTimeframe(symbol) {
+      const timeframe = document.getElementById(`timeframe-${symbol}`).value;
+      state[symbol].timeframe = timeframe;
+      fetchLivePrice(symbol);
+    }
+
+    function fetchLivePrice(symbol) {
+      const timeframe = state[symbol]?.timeframe || globalTimeframe;
+
+      // Simulate fetching live price from cTrader PublicServerMessage API
+      const price = (Math.random() * 100).toFixed(2); // Replace with actual API call
+      console.log(`Fetching live price for ${symbol} at timeframe ${timeframe}: ${price}`);
+
+      calculateIndicators(symbol, price);
+    }
+
+    function calculateIndicators(symbol, price) {
+      const data = Object.keys(globalIndicatorParams).reduce((acc, ind) => {
+        acc[ind] = calculateIndicator(globalIndicatorParams[ind], price);
+        return acc;
+      }, {});
+
+      Object.keys(data).forEach(ind => {
+        document.getElementById(`${symbol}-${ind}`).textContent = data[ind];
+      });
+
+      const signal = calculateSignal(data);
+      const signalElement = document.querySelector(`.card[data-symbol="${symbol}"] .signal`);
+      signalElement.textContent = signal.label;
+      signalElement.className = `signal ${signal.type}`;
+    }
+
+    function calculateIndicator(params, price) {
+      // Simulate indicator calculation based on parameters
+      return (Math.random() * 100).toFixed(2); // Replace with actual calculation logic
+    }
+
+    function calculateSignal(data) {
+      const score = parseFloat(data.RSI) > 70 ? -1 : parseFloat(data.RSI) < 30 ? 1 : 0;
+      if (score > 0) return { label: 'Buy', type: 'buy' };
+      if (score < 0) return { label: 'Sell', type: 'sell' };
+      return { label: 'Neutral', type: 'neutral' };
+    }
+
+    function placeOrder(symbol, type) {
+      alert(`${type.toUpperCase()} order placed for ${symbol}`);
+    }
+
+    function removeSymbol(symbol) {
+      const card = document.querySelector(`.card[data-symbol="${symbol}"]`);
+      card.remove();
+      delete state[symbol];
+    }
+  </script>
+</body>
+</html>
